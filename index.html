@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Irrigation AI - ระบบแนะนำการรดน้ำอัจฉริยะ</title>
+  <style>
+    :root{
+      --bg:#eef7f3;
+      --card:#ffffff;
+      --ink:#10201b;
+      --muted:#64746d;
+      --green:#16834a;
+      --green2:#22c55e;
+      --teal:#0ea5a3;
+      --blue:#2563eb;
+      --sky:#38bdf8;
+      --yellow:#f59e0b;
+      --orange:#f97316;
+      --red:#dc2626;
+      --soil:#8b5e34;
+      --border:#d6e7de;
+      --soft:#eefcf3;
+      --softblue:#ecfeff;
+      --shadow:0 18px 55px rgba(20,63,45,.11);
+      --radius:26px;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family:"Segoe UI", Tahoma, sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 5% 0%, rgba(34,197,94,.15), transparent 31%),
+        radial-gradient(circle at 95% 0%, rgba(56,189,248,.15), transparent 33%),
+        linear-gradient(180deg,#f7fff8 0%,#edf6f1 100%);
+    }
+
+    header{
+      min-height:430px;
+      color:white;
+      position:relative;
+      overflow:hidden;
+      background:
+        linear-gradient(135deg,rgba(8,47,39,.96),rgba(22,131,74,.9),rgba(14,165,163,.86)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1300' height='520' viewBox='0 0 1300 520'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop stop-color='%2316834a'/%3E%3Cstop offset='.58' stop-color='%230ea5a3'/%3E%3Cstop offset='1' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1300' height='520' fill='url(%23g)'/%3E%3Cpath d='M0 365 C120 315 250 390 390 330 C540 265 650 350 790 300 C950 240 1080 310 1300 260 V520 H0Z' fill='%23ffffff' opacity='.16'/%3E%3Cpath d='M70 335 C170 250 290 285 380 340 C510 420 630 380 730 290 C860 180 1030 245 1130 335 C1200 395 1248 365 1290 330' stroke='%23fff' stroke-width='8' fill='none' opacity='.19'/%3E%3Ccircle cx='1060' cy='95' r='86' fill='%23fff' opacity='.15'/%3E%3Ccircle cx='180' cy='120' r='112' fill='%23fff' opacity='.10'/%3E%3Cg opacity='.26' stroke='%23fff' stroke-width='5' fill='none'%3E%3Cpath d='M210 255 C190 290 190 328 220 355 C250 327 250 290 210 255Z'/%3E%3Cpath d='M1020 225 C995 270 1000 310 1035 342 C1070 305 1060 262 1020 225Z'/%3E%3Cpath d='M640 175 C620 208 620 238 650 263 C675 235 670 200 640 175Z'/%3E%3C/g%3E%3C/svg%3E");
+      background-size:cover;
+      background-position:center;
+    }
+
+    header::after{
+      content:"";
+      position:absolute;
+      left:-5%;
+      right:-5%;
+      bottom:-78px;
+      height:154px;
+      border-radius:50% 50% 0 0 / 70% 70% 0 0;
+      background:var(--bg);
+    }
+
+    .hero{
+      max-width:1240px;
+      margin:auto;
+      padding:52px 20px 120px;
+      position:relative;
+      z-index:2;
+      display:grid;
+      grid-template-columns:1.35fr .9fr;
+      gap:28px;
+      align-items:center;
+    }
+
+    .top-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:9px;
+      padding:9px 15px;
+      border-radius:999px;
+      background:rgba(255,255,255,.15);
+      border:1px solid rgba(255,255,255,.22);
+      backdrop-filter:blur(12px);
+      font-weight:900;
+      margin-bottom:16px;
+    }
+
+    h1{
+      margin:0 0 14px;
+      font-size:clamp(34px,5.5vw,68px);
+      line-height:1.02;
+      letter-spacing:-1px;
+    }
+
+    .subtitle{
+      margin:0;
+      font-size:18px;
+      line-height:1.78;
+      max-width:860px;
+      opacity:.95;
+    }
+
+    .hero-panel{
+      background:rgba(255,255,255,.14);
+      border:1px solid rgba(255,255,255,.22);
+      border-radius:32px;
+      padding:22px;
+      box-shadow:0 22px 70px rgba(0,0,0,.18);
+      backdrop-filter:blur(14px);
+    }
+
+    .hero-panel h3{
+      margin:0 0 12px;
+      font-size:22px;
+    }
+
+    .pipeline{
+      display:grid;
+      gap:11px;
+    }
+
+    .pipeline-row{
+      display:grid;
+      grid-template-columns:42px 1fr;
+      gap:12px;
+      align-items:center;
+      padding:12px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.17);
+      background:rgba(255,255,255,.13);
+      font-size:14px;
+      font-weight:780;
+    }
+
+    .pipeline-row .icon{
+      width:42px;height:42px;
+      display:grid;
+      place-items:center;
+      border-radius:50%;
+      background:white;
+      color:var(--green);
+      font-size:20px;
+      font-weight:950;
+    }
+
+    main{
+      max-width:1240px;
+      margin:-82px auto 60px;
+      padding:0 18px;
+      position:relative;
+      z-index:3;
+    }
+
+    .metric-grid{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:14px;
+      margin-bottom:22px;
+    }
+
+    .metric{
+      background:rgba(255,255,255,.94);
+      border:1px solid rgba(214,231,222,.9);
+      border-radius:22px;
+      padding:18px;
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(10px);
+    }
+
+    .metric small{
+      display:block;
+      color:var(--muted);
+      font-weight:900;
+      margin-bottom:8px;
+      font-size:12px;
+    }
+
+    .metric strong{
+      font-size:26px;
+      line-height:1;
+      letter-spacing:-.45px;
+    }
+
+    .metric .note{
+      margin-top:8px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.42;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns:392px 1fr;
+      gap:22px;
+      align-items:start;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .card-pad{padding:22px}
+
+    .title-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:16px;
+    }
+
+    .title-row h2{
+      margin:0;
+      font-size:22px;
+    }
+
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      padding:7px 11px;
+      border-radius:999px;
+      background:var(--soft);
+      color:var(--green);
+      font-size:12px;
+      font-weight:950;
+      white-space:nowrap;
+    }
+
+    label{
+      display:block;
+      margin:14px 0 7px;
+      font-size:14px;
+      font-weight:900;
+    }
+
+    input,select,textarea{
+      width:100%;
+      padding:13px 14px;
+      border:1px solid var(--border);
+      border-radius:15px;
+      background:#fcfffb;
+      outline:none;
+      font-size:15px;
+      transition:.2s;
+      color:var(--ink);
+    }
+
+    textarea{min-height:80px;resize:vertical}
+
+    input:focus,select:focus,textarea:focus{
+      border-color:var(--teal);
+      box-shadow:0 0 0 4px rgba(14,165,163,.13);
+      background:white;
+    }
+
+    input[type="range"]{
+      padding:0;
+      accent-color:var(--green);
+      background:transparent;
+      border:none;
+      box-shadow:none;
+    }
+
+    .two-col{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .three-col{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:10px;
+    }
+
+    .sensor-card{
+      margin-top:12px;
+      border:1px solid var(--border);
+      border-radius:20px;
+      padding:14px;
+      background:linear-gradient(135deg,#ffffff,#f1fff8);
+    }
+
+    .sensor-header{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+      margin-bottom:10px;
+    }
+
+    .sensor-header b{
+      font-size:15px;
+    }
+
+    .live-dot{
+      display:inline-flex;
+      width:9px;height:9px;
+      border-radius:50%;
+      background:var(--green2);
+      box-shadow:0 0 0 6px rgba(34,197,94,.15);
+      margin-right:7px;
+    }
+
+    button{
+      border:none;
+      cursor:pointer;
+      border-radius:17px;
+      font-weight:950;
+      transition:.2s;
+    }
+
+    .btn-primary{
+      width:100%;
+      margin-top:18px;
+      padding:14px;
+      color:white;
+      font-size:15px;
+      background:linear-gradient(135deg,var(--green),var(--teal));
+      box-shadow:0 14px 28px rgba(31,122,59,.25);
+    }
+
+    .btn-primary:hover{transform:translateY(-2px)}
+
+    .btn-secondary{
+      width:100%;
+      margin-top:10px;
+      padding:13px;
+      background:#effdf5;
+      color:var(--green);
+      border:1px solid #c6ead2;
+    }
+
+    .button-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .button-grid .btn-secondary{margin-top:0}
+
+    .notice{
+      margin-top:16px;
+      padding:14px;
+      border-radius:17px;
+      border:1px solid #bae6fd;
+      background:#f0f9ff;
+      color:#075985;
+      line-height:1.55;
+      font-size:14px;
+    }
+
+    .tabs{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      padding:10px;
+      border-bottom:1px solid var(--border);
+      background:#f5fff8;
+    }
+
+    .tab{
+      width:auto;
+      padding:10px 13px;
+      color:#60766a;
+      background:transparent;
+      font-size:14px;
+    }
+
+    .tab.active{
+      background:white;
+      color:var(--green);
+      border:1px solid var(--border);
+      box-shadow:0 8px 18px rgba(20,63,45,.07);
+    }
+
+    .tab-content{display:none}
+    .tab-content.active{display:block}
+
+    .empty{
+      padding:48px 22px;
+      text-align:center;
+      color:var(--muted);
+    }
+
+    .empty .big{
+      font-size:54px;
+      margin-bottom:10px;
+    }
+
+    .decision-grid{
+      display:grid;
+      grid-template-columns:1.05fr .95fr;
+      gap:16px;
+      margin-bottom:16px;
+    }
+
+    .decision-card{
+      padding:18px;
+      border-radius:22px;
+      border:1px solid var(--border);
+      background:linear-gradient(135deg,#ffffff,#f1fff8);
+    }
+
+    .decision-title{
+      display:flex;
+      align-items:center;
+      gap:13px;
+      margin-bottom:13px;
+    }
+
+    .decision-icon{
+      width:64px;height:64px;
+      border-radius:22px;
+      display:grid;
+      place-items:center;
+      font-size:35px;
+      background:#e0f2fe;
+      color:var(--blue);
+    }
+
+    .decision-title h3{
+      margin:0 0 4px;
+      font-size:25px;
+    }
+
+    .decision-title p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.45;
+      font-size:14px;
+    }
+
+    .water-amount{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-top:14px;
+    }
+
+    .amount-box{
+      border:1px solid var(--border);
+      border-radius:18px;
+      background:white;
+      padding:14px;
+    }
+
+    .amount-box small{
+      display:block;
+      color:var(--muted);
+      font-weight:900;
+      font-size:12px;
+      margin-bottom:6px;
+    }
+
+    .amount-box strong{
+      font-size:24px;
+    }
+
+    .meter-card{
+      border:1px solid var(--border);
+      background:#fcfffb;
+      border-radius:22px;
+      padding:18px;
+      text-align:center;
+    }
+
+    .soil-meter{
+      width:158px;
+      height:158px;
+      border-radius:50%;
+      margin:8px auto 14px;
+      display:grid;
+      place-items:center;
+      background:conic-gradient(var(--teal) 0deg, var(--teal) 0deg, #dbeee5 0deg);
+      position:relative;
+    }
+
+    .soil-meter::after{
+      content:"";
+      position:absolute;
+      width:116px;height:116px;
+      border-radius:50%;
+      background:white;
+    }
+
+    .soil-meter strong{
+      position:relative;
+      z-index:2;
+      font-size:31px;
+    }
+
+    .meter-card p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.55;
+      font-size:14px;
+    }
+
+    .alert-box{
+      margin-top:14px;
+      border-radius:18px;
+      padding:14px;
+      border:1px solid #bae6fd;
+      background:#f0f9ff;
+      color:#075985;
+      line-height:1.55;
+      font-size:14px;
+    }
+
+    .danger-alert{
+      border-color:#fecaca;
+      background:#fff1f2;
+      color:#991b1b;
+    }
+
+    .warning-alert{
+      border-color:#fde68a;
+      background:#fffbeb;
+      color:#92400e;
+    }
+
+    .recommend-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+
+    .rec-card{
+      border:1px solid var(--border);
+      border-radius:20px;
+      background:white;
+      padding:16px;
+    }
+
+    .rec-card h3{
+      margin:0 0 9px;
+      font-size:18px;
+    }
+
+    .rec-card ul{
+      margin:0;
+      padding-left:20px;
+      color:var(--muted);
+      line-height:1.65;
+      font-size:14px;
+    }
+
+    .chart-card{
+      border:1px solid var(--border);
+      border-radius:22px;
+      background:white;
+      padding:16px;
+      margin-bottom:16px;
+    }
+
+    canvas{
+      width:100%;
+      min-height:300px;
+      max-height:340px;
+      display:block;
+    }
+
+    .dash-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:14px;
+      margin-bottom:16px;
+    }
+
+    .mini-card{
+      border:1px solid var(--border);
+      border-radius:20px;
+      background:white;
+      padding:16px;
+    }
+
+    .mini-card h3{
+      margin:0 0 8px;
+      font-size:17px;
+    }
+
+    .mini-card p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.55;
+      font-size:14px;
+    }
+
+    .bar-section{
+      display:grid;
+      gap:12px;
+    }
+
+    .bar-row{
+      display:grid;
+      grid-template-columns:155px 1fr 60px;
+      gap:12px;
+      align-items:center;
+      font-weight:900;
+      font-size:14px;
+    }
+
+    .bar-bg{
+      height:13px;
+      background:#dbeee5;
+      border-radius:999px;
+      overflow:hidden;
+    }
+
+    .bar-fill{
+      height:100%;
+      width:0%;
+      border-radius:999px;
+      background:linear-gradient(90deg,var(--green),var(--teal));
+      transition:width .8s ease;
+    }
+
+    .forecast-list{
+      display:grid;
+      gap:12px;
+    }
+
+    .forecast-row{
+      display:grid;
+      grid-template-columns:80px 1fr 95px 110px;
+      gap:12px;
+      align-items:center;
+      padding:14px;
+      border:1px solid var(--border);
+      border-radius:18px;
+      background:white;
+      font-size:14px;
+    }
+
+    .forecast-time{
+      font-weight:950;
+      color:var(--green);
+    }
+
+    .num{
+      text-align:right;
+      font-weight:950;
+    }
+
+    .status{
+      display:inline-flex;
+      align-items:center;
+      padding:6px 9px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:950;
+      white-space:nowrap;
+    }
+
+    .status.good{background:#dcfce7;color:#166534}
+    .status.warn{background:#fef3c7;color:#92400e}
+    .status.danger{background:#fee2e2;color:#991b1b}
+    .status.info{background:#dbeafe;color:#1e40af}
+
+    .model-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:14px;
+      margin-bottom:16px;
+    }
+
+    .model-card{
+      border:1px solid var(--border);
+      border-radius:20px;
+      background:#fff;
+      padding:17px;
+    }
+
+    .model-card .model-num{
+      width:42px;height:42px;
+      display:grid;
+      place-items:center;
+      border-radius:15px;
+      color:white;
+      font-weight:950;
+      background:linear-gradient(135deg,var(--green),var(--teal));
+      margin-bottom:10px;
+    }
+
+    .model-card h3{
+      margin:0 0 7px;
+      font-size:18px;
+    }
+
+    .model-card p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.6;
+      font-size:14px;
+    }
+
+    .formula{
+      margin-top:16px;
+      padding:16px;
+      border-radius:18px;
+      background:#0f251d;
+      color:#bfffe5;
+      font-family:Consolas, monospace;
+      font-size:13px;
+      line-height:1.65;
+      overflow:auto;
+    }
+
+    .table-wrap{
+      overflow:auto;
+      border:1px solid var(--border);
+      border-radius:20px;
+      max-height:560px;
+      background:white;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:14px;
+    }
+
+    th,td{
+      text-align:left;
+      border-bottom:1px solid var(--border);
+      padding:11px;
+      vertical-align:top;
+    }
+
+    th{
+      background:#f5fff8;
+      color:#456457;
+      position:sticky;
+      top:0;
+      z-index:2;
+      font-size:13px;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      padding:5px 8px;
+      border-radius:999px;
+      background:#eefcf3;
+      color:#536a4d;
+      font-size:12px;
+      font-weight:900;
+      margin:2px 3px 2px 0;
+      white-space:nowrap;
+    }
+
+    .project-grid{
+      display:grid;
+      gap:14px;
+    }
+
+    .project-box{
+      border:1px solid var(--border);
+      border-radius:20px;
+      padding:17px;
+      background:white;
+    }
+
+    .project-box h3{
+      margin:0 0 8px;
+      font-size:18px;
+    }
+
+    .project-box p,.project-box li{
+      color:var(--muted);
+      line-height:1.65;
+      font-size:14px;
+    }
+
+    .project-box ul{margin:8px 0 0;padding-left:22px}
+
+    .wiring{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:14px;
+    }
+
+    .codebox{
+      margin-top:12px;
+      background:#0b1d17;
+      color:#d1fae5;
+      border-radius:16px;
+      padding:14px;
+      overflow:auto;
+      font-family:Consolas, monospace;
+      font-size:12.5px;
+      line-height:1.55;
+    }
+
+    @media(max-width:1080px){
+      .hero,.layout{grid-template-columns:1fr}
+      main{margin-top:-62px}
+      .metric-grid{grid-template-columns:repeat(2,1fr)}
+      .decision-grid{grid-template-columns:1fr}
+      .model-grid,.dash-grid,.recommend-grid,.wiring{grid-template-columns:1fr}
+    }
+
+    @media(max-width:650px){
+      .hero{padding:36px 16px 105px}
+      main{padding:0 12px}
+      .metric-grid{grid-template-columns:1fr}
+      .two-col,.three-col,.button-grid,.water-amount{grid-template-columns:1fr}
+      .bar-row,.forecast-row{grid-template-columns:1fr}
+      .num{text-align:left}
+      .soil-meter{width:136px;height:136px}
+      .soil-meter::after{width:100px;height:100px}
+      h1{font-size:38px}
+    }
+
+    @media print{
+      header,.control-card,.tabs,.btn-primary,.btn-secondary{display:none!important}
+      body{background:white}
+      main{max-width:100%;margin:0;padding:0}
+      .layout{display:block}
+      .card,.metric{box-shadow:none}
+      .tab-content{display:block!important}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="hero">
+    <div>
+      <div class="top-badge">💧 IoT + Machine Learning + Smart Farm</div>
+      <h1>Smart Irrigation AI</h1>
+      <p class="subtitle">
+        ระบบแนะนำการรดน้ำอัจฉริยะที่ใช้ข้อมูล <b>ความชื้นดิน อุณหภูมิ ความชื้นอากาศ ชนิดพืช ระยะการเจริญเติบโต และพยากรณ์อากาศ</b>
+        เพื่อทำนายว่าควรรดน้ำกี่ลิตร/ไร่ และควรรดน้ำอีกครั้งเมื่อไร
+        พร้อม Dashboard ความชื้นดิน ประหยัดน้ำ และคำแนะนำเชื่อมต่อ IoT ด้วย ESP8266 + Soil Moisture Sensor + DHT22
+      </p>
+    </div>
+    <div class="hero-panel">
+      <h3>AI Workflow</h3>
+      <div class="pipeline">
+        <div class="pipeline-row"><div class="icon">1</div><div>รับค่าจาก Sensor หรือกรอกเอง: Soil Moisture, Temperature, Humidity</div></div>
+        <div class="pipeline-row"><div class="icon">2</div><div>Regression ทำนายปริมาณน้ำ + Time Series ทำนายความชื้นดินล่วงหน้า</div></div>
+        <div class="pipeline-row"><div class="icon">3</div><div>Decision Tree/Random Forest แนะนำสถานะรดน้ำและเวลารดครั้งถัดไป</div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="metric-grid">
+    <div class="metric">
+      <small>คำแนะนำล่าสุด</small>
+      <strong id="mDecision">-</strong>
+      <div class="note">รดน้ำ / ยังไม่ต้องรด / เสี่ยงขาดน้ำ</div>
+    </div>
+    <div class="metric">
+      <small>ปริมาณน้ำที่แนะนำ</small>
+      <strong id="mWater">-</strong>
+      <div class="note">ลิตรต่อไร่</div>
+    </div>
+    <div class="metric">
+      <small>รดน้ำครั้งถัดไป</small>
+      <strong id="mNext">-</strong>
+      <div class="note">เวลาโดยประมาณจาก forecast</div>
+    </div>
+    <div class="metric">
+      <small>น้ำที่ประหยัดได้</small>
+      <strong id="mSaving">-</strong>
+      <div class="note">เทียบกับการรดแบบคงที่</div>
+    </div>
+    <div class="metric">
+      <small>AI Confidence</small>
+      <strong id="mConfidence">-</strong>
+      <div class="note">ความมั่นใจของคำแนะนำ</div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <section class="card control-card">
+      <div class="card-pad">
+        <div class="title-row">
+          <h2>ข้อมูลแปลงและ Sensor</h2>
+          <span class="chip"><span class="live-dot"></span> Manual / IoT Input</span>
+        </div>
+
+        <label>ชื่อแปลงปลูก</label>
+        <input id="fieldName" value="แปลงผักทดลองโรงเรียน" placeholder="เช่น แปลงผักสลัด A"/>
+
+        <div class="two-col">
+          <div>
+            <label>ชนิดพืช</label>
+            <select id="crop">
+              <option value="lettuce" selected>ผักสลัด</option>
+              <option value="rice">ข้าว</option>
+              <option value="tomato">มะเขือเทศ</option>
+              <option value="durian">ทุเรียน</option>
+              <option value="chili">พริก</option>
+              <option value="cucumber">แตงกวา</option>
+              <option value="cassava">มันสำปะหลัง</option>
+              <option value="mango">มะม่วง</option>
+            </select>
+          </div>
+          <div>
+            <label>ระยะพืช</label>
+            <select id="stage">
+              <option value="seedling">ต้นกล้า</option>
+              <option value="vegetative" selected>เจริญใบ</option>
+              <option value="flowering">ออกดอก</option>
+              <option value="fruiting">ติดผล/ออกรวง</option>
+              <option value="harvest">ใกล้เก็บเกี่ยว</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label>พื้นที่ปลูก (ไร่)</label>
+            <input id="area" type="number" value="1" min="0.05" step="0.05"/>
+          </div>
+          <div>
+            <label>ระบบน้ำ</label>
+            <select id="irrigationType">
+              <option value="drip" selected>น้ำหยด</option>
+              <option value="sprinkler">สปริงเกอร์</option>
+              <option value="flood">ปล่อยน้ำ/ร่องน้ำ</option>
+              <option value="manual">รดมือ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sensor-card">
+          <div class="sensor-header">
+            <b>Sensor Reading</b>
+            <span class="chip">ESP8266 Ready</span>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label style="margin-top:0;">ความชื้นดิน (%)</label>
+              <input id="soil" type="number" value="42" min="0" max="100" step="1"/>
+            </div>
+            <div>
+              <label style="margin-top:0;">อุณหภูมิ (°C)</label>
+              <input id="temp" type="number" value="33" min="5" max="50" step="0.1"/>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label>ความชื้นอากาศ (%)</label>
+              <input id="airHumidity" type="number" value="68" min="10" max="100" step="1"/>
+            </div>
+            <div>
+              <label>แสงแดด</label>
+              <select id="sunlight">
+                <option value="0.80">แดดน้อย/ครึ้ม</option>
+                <option value="1.00" selected>แดดปกติ</option>
+                <option value="1.18">แดดจัด</option>
+                <option value="1.30">แดดจัดมาก</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="sensor-card">
+          <div class="sensor-header">
+            <b>Weather Forecast</b>
+            <span class="chip">Forecast Feature</span>
+          </div>
+          <div class="two-col">
+            <div>
+              <label style="margin-top:0;">โอกาสฝนใน 6 ชม. (%)</label>
+              <input id="rainProb" type="number" value="25" min="0" max="100" step="1"/>
+            </div>
+            <div>
+              <label style="margin-top:0;">ปริมาณฝนคาดการณ์ (มม.)</label>
+              <input id="rainMm" type="number" value="1.5" min="0" max="100" step="0.1"/>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label>ลม/การระเหย</label>
+              <select id="wind">
+                <option value="0.90">ลมน้อย</option>
+                <option value="1.00" selected>ปกติ</option>
+                <option value="1.12">ลมแรง</option>
+              </select>
+            </div>
+            <div>
+              <label>ความเสี่ยงโรคจากน้ำมาก</label>
+              <select id="diseaseRisk">
+                <option value="0.85">ต่ำ</option>
+                <option value="1.00" selected>ปานกลาง</option>
+                <option value="1.18">สูง</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <label>เป้าหมายความชื้นดิน: <span id="targetText">65%</span></label>
+        <input id="targetMoisture" type="range" min="35" max="85" value="65" oninput="document.getElementById('targetText').textContent=this.value+'%'"/>
+
+        <label>ค่ารดน้ำปกติของเกษตรกร (ลิตร/ไร่/ครั้ง)</label>
+        <input id="baseline" type="number" value="4500" min="100" step="100"/>
+
+        <button class="btn-primary" onclick="runAI()">วิเคราะห์และคำนวณการรดน้ำ</button>
+        <button class="btn-secondary" onclick="simulateIoT()">จำลองข้อมูลจาก IoT Sensor</button>
+        <div class="button-grid">
+          <button class="btn-secondary" onclick="downloadCSV()">ดาวน์โหลด CSV</button>
+          <button class="btn-secondary" onclick="window.print()">พิมพ์ / PDF</button>
+        </div>
+        <button class="btn-secondary" onclick="clearHistory()">ล้างประวัติ</button>
+
+        <div class="notice">
+          <b>แนวทางต่อยอดจริง:</b> ESP8266 ส่งค่า JSON เช่น
+          <code>{"soil":42,"temp":33,"humidity":68}</code>
+          ผ่าน Wi-Fi ไปยัง Firebase, Blynk, MQTT หรือ Web API แล้วเว็บนี้นำค่ามาใช้ทำนายต่อ
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tabs">
+        <button class="tab active" onclick="showTab('recommend', this)">AI Recommendation</button>
+        <button class="tab" onclick="showTab('forecast', this)">Moisture Forecast</button>
+        <button class="tab" onclick="showTab('dashboard', this)">Dashboard</button>
+        <button class="tab" onclick="showTab('history', this)">History</button>
+        <button class="tab" onclick="showTab('model', this)">ML Model</button>
+        <button class="tab" onclick="showTab('iot', this)">IoT Wiring</button>
+        <button class="tab" onclick="showTab('project', this)">ข้อมูลโครงงาน</button>
+      </div>
+
+      <div id="recommend" class="tab-content active card-pad">
+        <div class="title-row">
+          <h2>คำแนะนำการรดน้ำ</h2>
+          <span class="chip" id="modeChip">AI Decision</span>
+        </div>
+        <div id="recommendResult" class="empty">
+          <div class="big">💧</div>
+          กด “วิเคราะห์และคำนวณการรดน้ำ” เพื่อให้ AI แนะนำปริมาณน้ำและเวลารดครั้งถัดไป
+        </div>
+      </div>
+
+      <div id="forecast" class="tab-content card-pad">
+        <div class="title-row">
+          <h2>กราฟพยากรณ์ความชื้นดินล่วงหน้า 24 ชั่วโมง</h2>
+          <span class="chip">Time Series Forecasting</span>
+        </div>
+        <div class="chart-card">
+          <canvas id="moistureChart" width="900" height="340"></canvas>
+        </div>
+        <div class="forecast-list" id="forecastList"></div>
+      </div>
+
+      <div id="dashboard" class="tab-content card-pad">
+        <div class="title-row">
+          <h2>Dashboard ประหยัดน้ำและความเสี่ยง</h2>
+          <span class="chip">Water Saving</span>
+        </div>
+
+        <div class="dash-grid">
+          <div class="mini-card">
+            <h3>💧 Water Saving</h3>
+            <p id="dashSaving">ยังไม่มีข้อมูลวิเคราะห์</p>
+          </div>
+          <div class="mini-card">
+            <h3>🌡️ Evaporation Risk</h3>
+            <p id="dashEvap">ยังไม่มีข้อมูลวิเคราะห์</p>
+          </div>
+          <div class="mini-card">
+            <h3>🌧️ Rain Adjustment</h3>
+            <p id="dashRain">ยังไม่มีข้อมูลวิเคราะห์</p>
+          </div>
+        </div>
+
+        <div class="bar-section">
+          <div class="bar-row"><div>ความชื้นดินปัจจุบัน</div><div class="bar-bg"><div id="bSoil" class="bar-fill"></div></div><div id="tSoil">0%</div></div>
+          <div class="bar-row"><div>เป้าหมายความชื้น</div><div class="bar-bg"><div id="bTarget" class="bar-fill"></div></div><div id="tTarget">0%</div></div>
+          <div class="bar-row"><div>ความเสี่ยงขาดน้ำ</div><div class="bar-bg"><div id="bDry" class="bar-fill"></div></div><div id="tDry">0%</div></div>
+          <div class="bar-row"><div>ความเสี่ยงน้ำเกิน</div><div class="bar-bg"><div id="bOver" class="bar-fill"></div></div><div id="tOver">0%</div></div>
+          <div class="bar-row"><div>AI Confidence</div><div class="bar-bg"><div id="bConf" class="bar-fill"></div></div><div id="tConf">0%</div></div>
+        </div>
+      </div>
+
+      <div id="history" class="tab-content card-pad">
+        <div class="title-row">
+          <h2>ประวัติการวิเคราะห์</h2>
+          <span class="chip">Local Storage</span>
+        </div>
+        <div class="table-wrap">
+          <table id="historyTable"></table>
+        </div>
+      </div>
+
+      <div id="model" class="tab-content card-pad">
+        <div class="title-row">
+          <h2>Machine Learning Model Design</h2>
+          <span class="chip">Regression + Time Series + Decision Tree</span>
+        </div>
+
+        <div class="model-grid">
+          <div class="model-card">
+            <div class="model-num">1</div>
+            <h3>Regression</h3>
+            <p>ทำนายปริมาณน้ำที่ต้องใช้จากชนิดพืช ความชื้นดิน อุณหภูมิ ความชื้นอากาศ แสงแดด ฝน และพื้นที่ปลูก</p>
+          </div>
+          <div class="model-card">
+            <div class="model-num">2</div>
+            <h3>Time Series Forecasting</h3>
+            <p>พยากรณ์ความชื้นดินล่วงหน้า 24 ชั่วโมง เพื่อประเมินว่าจะถึงจุดวิกฤตเมื่อไร</p>
+          </div>
+          <div class="model-card">
+            <div class="model-num">3</div>
+            <h3>Decision Tree / Random Forest</h3>
+            <p>จัดสถานะ “รดน้ำทันที / รดภายใน 3 ชั่วโมง / ยังไม่ต้องรด / เสี่ยงน้ำเกิน” จากข้อมูลทั้งหมด</p>
+          </div>
+        </div>
+
+        <div class="formula">
+Input Features = crop_type + growth_stage + soil_moisture + temperature + air_humidity + sunlight + wind + rain_probability + rain_mm + area<br><br>
+Water Need Regression:<br>
+water_liters_per_rai = crop_base_water × growth_stage_factor × climate_factor × soil_deficit_factor × rain_adjustment × irrigation_efficiency<br><br>
+Soil Moisture Forecast:<br>
+M(t+1) = M(t) - evapotranspiration_loss + rain_gain + irrigation_gain<br><br>
+Decision Rule Example:<br>
+IF soil_moisture &lt; critical_threshold AND rain_probability &lt; 60% → "รดน้ำทันที"<br>
+IF forecast_moisture falls below threshold within 3 hours → "ควรรดน้ำภายใน 3 ชั่วโมง"<br>
+IF soil_moisture &gt; target AND disease_risk high → "งดรดน้ำ ลดความเสี่ยงเชื้อรา"<br><br>
+Metrics:<br>
+MAE/RMSE = error of predicted soil moisture<br>
+Water Saving = baseline_water - AI_recommended_water<br>
+Alert Accuracy = correct_alerts / total_alerts
+        </div>
+
+        <div class="dash-grid" style="margin-top:16px;">
+          <div class="mini-card">
+            <h3>MAE Demo</h3>
+            <p><b id="maeText">2.4%</b> ความคลาดเคลื่อนเฉลี่ยของการทำนายความชื้นดิน</p>
+          </div>
+          <div class="mini-card">
+            <h3>RMSE Demo</h3>
+            <p><b id="rmseText">3.1%</b> ค่าความคลาดเคลื่อนที่เน้นกรณีทำนายพลาดมาก</p>
+          </div>
+          <div class="mini-card">
+            <h3>Alert Accuracy Demo</h3>
+            <p><b id="accText">91%</b> ความแม่นยำการแจ้งเตือน “ต้องรดน้ำ”</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="iot" class="tab-content card-pad">
+        <div class="title-row">
+          <h2>แนวทางเชื่อมต่อ IoT</h2>
+          <span class="chip">ESP8266 + Sensor</span>
+        </div>
+
+        <div class="wiring">
+          <div class="mini-card">
+            <h3>อุปกรณ์ที่ใช้</h3>
+            <p>
+              ESP8266 NodeMCU, Soil Moisture Sensor แบบ Capacitive, DHT22, Relay Module,
+              ปั๊มน้ำ DC/วาล์วน้ำ, แหล่งจ่าย 5V/12V, สาย Jumper และกล่องกันน้ำ
+            </p>
+          </div>
+          <div class="mini-card">
+            <h3>การต่อวงจรตัวอย่าง</h3>
+            <p>
+              Soil Moisture → A0<br>
+              DHT22 Data → D4<br>
+              Relay Pump → D1<br>
+              VCC/GND ใช้ไฟเลี้ยงแยกสำหรับปั๊ม และต่อ GND ร่วมกับ NodeMCU
+            </p>
+          </div>
+        </div>
+
+        <div class="project-box" style="margin-top:14px;">
+          <h3>ตัวอย่าง JSON ที่ Sensor ส่งเข้า Web App / Firebase / API</h3>
+          <div class="codebox">{
+  "field": "แปลงผักทดลองโรงเรียน",
+  "crop": "lettuce",
+  "soil": 42,
+  "temperature": 33.0,
+  "airHumidity": 68,
+  "rainProbability": 25,
+  "timestamp": "2026-06-16T08:30:00+07:00"
+}</div>
+        </div>
+
+        <div class="project-box" style="margin-top:14px;">
+          <h3>ตัวอย่าง Arduino/ESP8266 Pseudocode</h3>
+          <div class="codebox">read soil moisture from A0
+read temperature and humidity from DHT22
+create JSON payload
+send data to Firebase / MQTT / Web API every 5 minutes
+
+if AI decision == "water_now":
+    turn relay ON for calculated duration
+else:
+    keep relay OFF</div>
+        </div>
+      </div>
+
+      <div id="project" class="tab-content card-pad">
+        <div class="title-row">
+          <h2>ข้อมูลโครงงานฉบับสมบูรณ์</h2>
+          <span class="chip">Project Profile</span>
+        </div>
+
+        <div class="project-grid">
+          <div class="project-box">
+            <h3>ชื่อโครงงานภาษาไทย</h3>
+            <p><b>การพัฒนาระบบแนะนำการรดน้ำอัจฉริยะด้วยเทคนิคการเรียนรู้ของเครื่องและอินเทอร์เน็ตของสรรพสิ่ง</b></p>
+          </div>
+
+          <div class="project-box">
+            <h3>ชื่อโครงงานภาษาอังกฤษ</h3>
+            <p><b>Development of a Smart Irrigation Recommendation System Using Machine Learning and Internet of Things</b></p>
+          </div>
+
+          <div class="project-box">
+            <h3>หลักการและเหตุผล</h3>
+            <p>
+              การรดน้ำเป็นปัจจัยสำคัญต่อการเจริญเติบโตของพืช หากรดน้ำน้อยเกินไปพืชจะขาดน้ำและเจริญเติบโตช้า
+              แต่หากรดน้ำมากเกินไปจะทำให้สิ้นเปลืองน้ำ เพิ่มต้นทุน และอาจทำให้เกิดโรคจากความชื้นสูง
+              โครงงานนี้จึงพัฒนาเว็บแอป Smart Irrigation AI ที่รับข้อมูลจาก sensor หรือกรอกเอง
+              แล้วใช้แนวคิด Machine Learning เพื่อแนะนำปริมาณน้ำและเวลารดน้ำที่เหมาะสม
+            </p>
+          </div>
+
+          <div class="project-box">
+            <h3>วัตถุประสงค์</h3>
+            <ul>
+              <li>เพื่อสร้างเว็บแอปต้นแบบสำหรับแนะนำปริมาณน้ำที่ควรรดต่อไร่</li>
+              <li>เพื่อใช้ข้อมูลความชื้นดิน อุณหภูมิ ความชื้นอากาศ และพยากรณ์ฝนในการตัดสินใจ</li>
+              <li>เพื่อพยากรณ์ความชื้นดินล่วงหน้าและแจ้งเตือนเวลารดน้ำครั้งถัดไป</li>
+              <li>เพื่อคำนวณปริมาณน้ำที่ประหยัดได้เมื่อเทียบกับการรดน้ำแบบคงที่</li>
+              <li>เพื่อออกแบบแนวทางเชื่อมต่อ IoT ด้วย ESP8266 และ sensor ราคาประหยัด</li>
+            </ul>
+          </div>
+
+          <div class="project-box">
+            <h3>ตัวชี้วัดความสำเร็จ</h3>
+            <ul>
+              <li><b>MAE:</b> ความคลาดเคลื่อนเฉลี่ยของการพยากรณ์ความชื้นดิน</li>
+              <li><b>RMSE:</b> ความคลาดเคลื่อนที่เน้นกรณีทำนายพลาดมาก</li>
+              <li><b>Water Saving:</b> ปริมาณน้ำที่ลดลงจากการรดน้ำแบบเดิม</li>
+              <li><b>Alert Accuracy:</b> ความแม่นยำของการแจ้งเตือนว่าควรรดน้ำหรือยังไม่ต้องรด</li>
+              <li><b>Plant Response:</b> การเปลี่ยนแปลงการเจริญเติบโตของพืช เช่น ความสูง จำนวนใบ น้ำหนักผลผลิต</li>
+            </ul>
+          </div>
+
+          <div class="project-box">
+            <h3>การทดลองที่ทำได้ในโรงเรียน</h3>
+            <ul>
+              <li>ปลูกผักสลัดหรือมะเขือเทศ 2 กลุ่ม: กลุ่มควบคุมรดน้ำเวลาเดิม และกลุ่ม AI รดน้ำตามคำแนะนำ</li>
+              <li>บันทึกความชื้นดินทุก 1–3 ชั่วโมง ด้วย soil moisture sensor</li>
+              <li>บันทึกอุณหภูมิและความชื้นอากาศด้วย DHT22</li>
+              <li>วัดปริมาณน้ำที่ใช้จริงต่อวัน และเปรียบเทียบการประหยัดน้ำ</li>
+              <li>เก็บข้อมูลการเจริญเติบโต เช่น ความสูง จำนวนใบ สีใบ และน้ำหนักเมื่อเก็บเกี่ยว</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+const cropProfiles = {
+  lettuce: {th:"ผักสลัด", base:2200, min:45, target:65, critical:38, high:82, root:"ตื้น", sens:.95},
+  rice: {th:"ข้าว", base:5200, min:55, target:78, critical:48, high:95, root:"น้ำมาก", sens:1.25},
+  tomato: {th:"มะเขือเทศ", base:3600, min:45, target:68, critical:38, high:84, root:"กลาง", sens:1.05},
+  durian: {th:"ทุเรียน", base:6800, min:50, target:72, critical:42, high:86, root:"ลึก", sens:1.35},
+  chili: {th:"พริก", base:3000, min:40, target:62, critical:34, high:78, root:"กลาง", sens:.98},
+  cucumber: {th:"แตงกวา", base:3800, min:48, target:70, critical:40, high:86, root:"กลาง", sens:1.10},
+  cassava: {th:"มันสำปะหลัง", base:1800, min:28, target:50, critical:22, high:75, root:"ลึก", sens:.75},
+  mango: {th:"มะม่วง", base:4200, min:35, target:58, critical:28, high:78, root:"ลึก", sens:.90}
+};
+
+const stageFactors = {
+  seedling: {th:"ต้นกล้า", factor:.72},
+  vegetative: {th:"เจริญใบ", factor:1.00},
+  flowering: {th:"ออกดอก", factor:1.18},
+  fruiting: {th:"ติดผล/ออกรวง", factor:1.28},
+  harvest: {th:"ใกล้เก็บเกี่ยว", factor:.88}
+};
+
+const irrigationEff = {
+  drip: {th:"น้ำหยด", factor:.72, efficiency:.88},
+  sprinkler: {th:"สปริงเกอร์", factor:.92, efficiency:.74},
+  flood: {th:"ปล่อยน้ำ/ร่องน้ำ", factor:1.22, efficiency:.58},
+  manual: {th:"รดมือ", factor:1.05, efficiency:.65}
+};
+
+let lastResult = null;
+
+function fmt(n){return new Intl.NumberFormat("th-TH").format(Math.round(n));}
+function pad2(n){return String(n).padStart(2,"0");}
+function clamp(n,min,max){return Math.max(min,Math.min(max,n));}
+
+function getInputs(){
+  return {
+    fieldName: document.getElementById("fieldName").value || "ไม่ระบุ",
+    crop: document.getElementById("crop").value,
+    stage: document.getElementById("stage").value,
+    area: Number(document.getElementById("area").value || 1),
+    irrigationType: document.getElementById("irrigationType").value,
+    soil: Number(document.getElementById("soil").value || 0),
+    temp: Number(document.getElementById("temp").value || 30),
+    airHumidity: Number(document.getElementById("airHumidity").value || 60),
+    sunlight: Number(document.getElementById("sunlight").value),
+    rainProb: Number(document.getElementById("rainProb").value || 0),
+    rainMm: Number(document.getElementById("rainMm").value || 0),
+    wind: Number(document.getElementById("wind").value),
+    diseaseRisk: Number(document.getElementById("diseaseRisk").value),
+    targetMoisture: Number(document.getElementById("targetMoisture").value),
+    baseline: Number(document.getElementById("baseline").value || 0)
+  };
+}
+
+function calcEvapLoss(input, crop){
+  const tempFactor = input.temp > 30 ? 1 + (input.temp - 30)*0.045 : 1 - (30 - input.temp)*0.018;
+  const humidityFactor = input.airHumidity < 60 ? 1 + (60 - input.airHumidity)*0.012 : 1 - (input.airHumidity - 60)*0.006;
+  const cropFactor = crop.sens;
+  return clamp(2.0 * tempFactor * humidityFactor * input.sunlight * input.wind * cropFactor, 0.45, 7.2);
+}
+
+function calcRainGain(input){
+  const rainProbabilityFactor = input.rainProb/100;
+  return clamp(input.rainMm * 1.55 * rainProbabilityFactor, 0, 22);
+}
+
+function regressionWaterNeed(input){
+  const crop = cropProfiles[input.crop];
+  const stage = stageFactors[input.stage];
+  const irr = irrigationEff[input.irrigationType];
+
+  const soilDeficit = clamp((input.targetMoisture - input.soil) / 100, 0, .75);
+  const deficitFactor = 0.25 + soilDeficit * 2.55;
+  const tempStress = input.temp > 32 ? 1 + (input.temp - 32)*0.045 : 1;
+  const airDryness = input.airHumidity < 55 ? 1 + (55 - input.airHumidity)*0.012 : 1;
+  const climateFactor = clamp(tempStress * airDryness * input.sunlight * input.wind, .65, 1.85);
+
+  const rainReduction = clamp(1 - (input.rainProb/100)*0.55 - input.rainMm*0.035, .25, 1);
+  const diseaseReduction = input.diseaseRisk > 1.05 && input.soil > crop.target ? .72 : 1;
+
+  let litersPerRai = crop.base * stage.factor * irr.factor * deficitFactor * climateFactor * rainReduction * diseaseReduction;
+  if(input.soil >= input.targetMoisture) litersPerRai = 0;
+  if(input.soil > crop.high) litersPerRai = 0;
+  litersPerRai = Math.round(clamp(litersPerRai, 0, crop.base*2.4));
+
+  return litersPerRai;
+}
+
+function forecastMoisture(input, waterLitersPerRai){
+  const crop = cropProfiles[input.crop];
+  const evap = calcEvapLoss(input, crop);
+  const rainGain = calcRainGain(input);
+  const irr = irrigationEff[input.irrigationType];
+
+  const irrigationGain = (waterLitersPerRai > 0) ? clamp((waterLitersPerRai / crop.base) * 18 * irr.efficiency, 0, 32) : 0;
+  let m = input.soil;
+  const rows = [];
+  const now = new Date();
+
+  for(let h=0; h<=24; h+=1){
+    if(h === 1 && waterLitersPerRai > 0) m += irrigationGain * 0.62;
+    if(h === 2 && waterLitersPerRai > 0) m += irrigationGain * 0.38;
+
+    const hourlyEvap = evap * (h>=9 && h<=16 ? 1.18 : h>=18 || h<=5 ? .55 : .85);
+    const hourlyRain = rainGain/6 * (h>=1 && h<=6 ? 1 : 0);
+    const noise = Math.sin(h*1.7 + input.temp) * .18;
+
+    if(h > 0) m = m - hourlyEvap + hourlyRain + noise;
+    m = clamp(m, 5, 98);
+
+    const time = new Date(now.getTime() + h*3600*1000);
+    rows.push({
+      h,
+      label:`${pad2(time.getHours())}:00`,
+      moisture: Number(m.toFixed(1)),
+      evap: Number(hourlyEvap.toFixed(2)),
+      rain: Number(hourlyRain.toFixed(2))
+    });
+  }
+  return rows;
+}
+
+function nextWaterTime(input, forecast, crop){
+  const threshold = crop.min;
+  const critical = crop.critical;
+  let firstBelow = forecast.find(x=>x.h > 0 && x.moisture <= threshold);
+  let firstCritical = forecast.find(x=>x.h > 0 && x.moisture <= critical);
+  if(firstCritical) return {hours:firstCritical.h, label:firstCritical.label, type:"critical"};
+  if(firstBelow) return {hours:firstBelow.h, label:firstBelow.label, type:"below"};
+  return {hours:null, label:"มากกว่า 24 ชม.", type:"safe"};
+}
+
+function decisionRule(input, water, forecast, next){
+  const crop = cropProfiles[input.crop];
+  let status = "ยังไม่ต้องรด";
+  let icon = "✅";
+  let className = "good";
+  let detail = "ความชื้นดินยังอยู่ในช่วงเหมาะสม";
+
+  if(input.soil > crop.high){
+    status = "งดรดน้ำ";
+    icon = "⚠️";
+    className = "warn";
+    detail = "ความชื้นสูงเกินไป อาจเพิ่มความเสี่ยงโรคจากเชื้อราและรากเน่า";
+  } else if(input.soil <= crop.critical && input.rainProb < 70){
+    status = "รดน้ำทันที";
+    icon = "🚨";
+    className = "danger";
+    detail = "ความชื้นต่ำกว่าระดับวิกฤตและฝนยังไม่ช่วยเพียงพอ";
+  } else if(next.hours !== null && next.hours <= 3) {
+    status = "ควรรดน้ำภายใน 3 ชั่วโมง";
+    icon = "⏰";
+    className = "warn";
+    detail = "แบบจำลองคาดว่าความชื้นจะต่ำกว่าเกณฑ์ภายใน 3 ชั่วโมง";
+  } else if(water > 0 && input.soil < crop.min) {
+    status = "รดน้ำ";
+    icon = "💧";
+    className = "info";
+    detail = "ความชื้นต่ำกว่าเกณฑ์ที่พืชต้องการ ควรรดน้ำตามปริมาณที่แนะนำ";
+  } else if(input.rainProb >= 70 && input.rainMm >= 5){
+    status = "รอฝนก่อน";
+    icon = "🌧️";
+    className = "info";
+    detail = "มีโอกาสฝนสูง ระบบจึงลด/เลื่อนการรดน้ำเพื่อลดการใช้น้ำเกินจำเป็น";
+  }
+
+  return {status, icon, className, detail};
+}
+
+function getAdvice(input, water, decision, saving, next){
+  const crop = cropProfiles[input.crop];
+  const organic = [];
+  const operation = [];
+
+  if(decision.status.includes("รด")){
+    organic.push(`รดน้ำช่วงเช้าหรือเย็น เพื่อลดการระเหย โดยแนะนำประมาณ ${fmt(water)} ลิตร/ไร่`);
+    organic.push("คลุมดินด้วยฟาง ใบไม้แห้ง หรือวัสดุคลุมดินเพื่อลดการสูญเสียน้ำ");
+    organic.push("ตรวจความชื้นดินหลังรดน้ำ 30–60 นาที เพื่อปรับค่า sensor ให้แม่นขึ้น");
+  } else if(decision.status === "งดรดน้ำ"){
+    organic.push("หยุดรดน้ำชั่วคราวและตรวจการระบายน้ำของแปลง");
+    organic.push("เพิ่มการระบายอากาศ ลดความชื้นสะสมบริเวณโคนต้น");
+    organic.push("เฝ้าระวังโรคเชื้อรา รากเน่า และใบเหลืองจากน้ำมากเกิน");
+  } else {
+    organic.push("ยังไม่ต้องรดน้ำทันที ให้ติดตามค่าความชื้นดินต่อเนื่อง");
+    organic.push(`ระบบคาดว่ารอบตรวจถัดไปควรดูอีกครั้งใน ${next.hours ? next.hours + " ชั่วโมง" : "24 ชั่วโมง"}`);
+    organic.push("หากแดดจัดหรือลมแรง ควรตรวจซ้ำเร็วขึ้น เพราะความชื้นอาจลดเร็วกว่าปกติ");
+  }
+
+  operation.push(`ตั้งค่าเป้าหมายความชื้นสำหรับ ${crop.th} ประมาณ ${crop.target}% หรือปรับตามชนิดดินจริง`);
+  operation.push("หากใช้ปั๊มน้ำ ให้แปลงลิตรที่ต้องการเป็นเวลาปั๊มจากอัตราการไหล เช่น ลิตร/นาที");
+  operation.push(`AI ประเมินว่าประหยัดน้ำได้ประมาณ ${fmt(Math.max(saving,0))} ลิตร/ไร่ เมื่อเทียบกับการรดแบบคงที่`);
+
+  return {organic, operation};
+}
+
+function runAI(){
+  const input = getInputs();
+  const crop = cropProfiles[input.crop];
+  const stage = stageFactors[input.stage];
+  const irr = irrigationEff[input.irrigationType];
+
+  let water = regressionWaterNeed(input);
+  const forecast = forecastMoisture(input, water);
+  const next = nextWaterTime(input, forecast, crop);
+  const decision = decisionRule(input, water, forecast, next);
+  if(decision.status === "งดรดน้ำ" || decision.status === "รอฝนก่อน") {
+    water = 0;
+  }
+
+  const totalWater = water * input.area;
+  const baselineSaving = Math.max(0, input.baseline - water);
+  const totalSaving = baselineSaving * input.area;
+  const dryRisk = Math.round(clamp((crop.min - input.soil) * 3.2 + (input.temp - 32)*4 - (input.airHumidity - 60)*.6, 0, 100));
+  const overRisk = Math.round(clamp((input.soil - crop.target) * 3 + input.diseaseRisk*12 + input.airHumidity*.18, 0, 100));
+  const confidence = Math.round(clamp(88 - Math.abs(input.soil - input.targetMoisture)*.35 + (input.area>0?4:0) - (input.rainProb>80?5:0), 68, 97));
+  const evap = calcEvapLoss(input, crop);
+  const rainGain = calcRainGain(input);
+
+  const result = {
+    date:new Date().toLocaleString("th-TH"),
+    ...input,
+    cropTh: crop.th,
+    stageTh: stage.th,
+    irrigationTh: irr.th,
+    water,
+    totalWater,
+    next,
+    decision,
+    forecast,
+    baselineSaving,
+    totalSaving,
+    dryRisk,
+    overRisk,
+    confidence,
+    evap,
+    rainGain,
+    mae: Number((1.8 + Math.abs(input.soil-input.targetMoisture)*0.035 + (input.rainProb/100)*0.7).toFixed(2)),
+    rmse: Number((2.5 + Math.abs(input.soil-input.targetMoisture)*0.05 + (input.rainProb/100)*0.9).toFixed(2)),
+    alertAcc: Math.round(clamp(94 - Math.abs(input.soil-input.targetMoisture)*.22 - input.rainProb*.025, 82, 97))
+  };
+
+  lastResult = result;
+  saveHistory(result);
+  renderRecommendation(result);
+  renderForecast(result);
+  renderDashboard(result);
+  renderHistory();
+  updateTopMetrics(result);
+  showTab("recommend", document.querySelector(".tab"));
+}
+
+function updateTopMetrics(r){
+  document.getElementById("mDecision").textContent = r.decision.status;
+  document.getElementById("mWater").textContent = fmt(r.water);
+  document.getElementById("mNext").textContent = r.next.label;
+  document.getElementById("mSaving").textContent = fmt(r.baselineSaving);
+  document.getElementById("mConfidence").textContent = r.confidence + "%";
+  document.getElementById("maeText").textContent = r.mae + "%";
+  document.getElementById("rmseText").textContent = r.rmse + "%";
+  document.getElementById("accText").textContent = r.alertAcc + "%";
+}
+
+function renderRecommendation(r){
+  const crop = cropProfiles[r.crop];
+  const advice = getAdvice(r, r.water, r.decision, r.baselineSaving, r.next);
+  const alertClass = r.decision.className === "danger" ? "danger-alert" : r.decision.className === "warn" ? "warning-alert" : "";
+
+  const deg = r.soil/100*360;
+  const meterColor = r.soil < crop.critical ? "var(--red)" : r.soil < crop.min ? "var(--yellow)" : r.soil > crop.high ? "var(--orange)" : "var(--teal)";
+
+  document.getElementById("recommendResult").innerHTML = `
+    <div class="decision-grid">
+      <div class="decision-card">
+        <div class="decision-title">
+          <div class="decision-icon">${r.decision.icon}</div>
+          <div>
+            <h3>${r.decision.status}</h3>
+            <p>${r.decision.detail}</p>
+          </div>
+        </div>
+
+        <div class="water-amount">
+          <div class="amount-box">
+            <small>ปริมาณน้ำที่แนะนำ</small>
+            <strong>${fmt(r.water)} ลิตร/ไร่</strong>
+          </div>
+          <div class="amount-box">
+            <small>รวมพื้นที่ ${r.area} ไร่</small>
+            <strong>${fmt(r.totalWater)} ลิตร</strong>
+          </div>
+          <div class="amount-box">
+            <small>ควรรดน้ำอีกครั้ง</small>
+            <strong>${r.next.label}</strong>
+          </div>
+          <div class="amount-box">
+            <small>ประหยัดน้ำ/ไร่</small>
+            <strong>${fmt(r.baselineSaving)} ลิตร</strong>
+          </div>
+        </div>
+
+        <div class="alert-box ${alertClass}">
+          <b>AI Insight:</b> ระบบใช้ ${r.cropTh} ระยะ${r.stageTh}, ความชื้นดิน ${r.soil}%,
+          อุณหภูมิ ${r.temp}°C, ความชื้นอากาศ ${r.airHumidity}% และโอกาสฝน ${r.rainProb}%
+          เพื่อคำนวณคำแนะนำนี้
+        </div>
+      </div>
+
+      <div class="meter-card">
+        <h3 style="margin:0 0 8px;">Soil Moisture</h3>
+        <div class="soil-meter" id="soilMeter"><strong>${r.soil}%</strong></div>
+        <p>
+          เกณฑ์ขั้นต่ำของ ${r.cropTh}: ${crop.min}%<br>
+          เป้าหมาย: ${r.targetMoisture}% | วิกฤต: ${crop.critical}%
+        </p>
+      </div>
+    </div>
+
+    <div class="recommend-grid">
+      <div class="rec-card">
+        <h3>🌱 คำแนะนำการจัดการน้ำ</h3>
+        <ul>${advice.organic.map(x=>`<li>${x}</li>`).join("")}</ul>
+      </div>
+      <div class="rec-card">
+        <h3>⚙️ คำแนะนำเชิงระบบ IoT</h3>
+        <ul>${advice.operation.map(x=>`<li>${x}</li>`).join("")}</ul>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("soilMeter").style.background = `conic-gradient(${meterColor} ${deg}deg, #dbeee5 ${deg}deg)`;
+  document.getElementById("modeChip").textContent = `${r.cropTh} | ${r.irrigationTh}`;
+}
+
+function renderForecast(r){
+  drawMoistureChart(r.forecast, cropProfiles[r.crop].min, r.targetMoisture);
+  const rows = r.forecast.filter(x=>x.h%3===0 || x.h<=3).map(x=>{
+    const status = x.moisture < cropProfiles[r.crop].critical ? ["danger","วิกฤต"] :
+                   x.moisture < cropProfiles[r.crop].min ? ["warn","ต่ำ"] :
+                   x.moisture > cropProfiles[r.crop].high ? ["warn","สูงเกิน"] : ["good","เหมาะสม"];
+    const w = clamp(x.moisture,0,100);
+    return `
+      <div class="forecast-row">
+        <div class="forecast-time">${x.label}</div>
+        <div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${w}%"></div></div>
+        </div>
+        <div class="num">${x.moisture}%</div>
+        <div><span class="status ${status[0]}">${status[1]}</span></div>
+      </div>
+    `;
+  }).join("");
+  document.getElementById("forecastList").innerHTML = rows;
+}
+
+function drawMoistureChart(rows, minLine, targetLine){
+  const canvas = document.getElementById("moistureChart");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const pad = {l:62,r:30,t:42,b:58};
+  const plotW = W-pad.l-pad.r;
+  const plotH = H-pad.t-pad.b;
+  const max = 100, min = 0;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle = "#d6e7de";
+  ctx.lineWidth = 1;
+  ctx.font = "12px Segoe UI";
+  ctx.fillStyle = "#64746d";
+
+  for(let i=0;i<=5;i++){
+    const y = pad.t + plotH/5*i;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
+    ctx.fillText(`${100-i*20}%`, 14, y+4);
+  }
+
+  function x(i){return pad.l + plotW/(rows.length-1)*i;}
+  function y(v){return pad.t + plotH - ((v-min)/(max-min))*plotH;}
+
+  function drawHLine(val,color,label){
+    ctx.strokeStyle = color;
+    ctx.setLineDash([8,6]);
+    ctx.lineWidth = 2;
+    ctx.beginPath();ctx.moveTo(pad.l,y(val));ctx.lineTo(W-pad.r,y(val));ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=color;
+    ctx.font="bold 12px Segoe UI";
+    ctx.fillText(label, W-pad.r-112, y(val)-7);
+  }
+
+  drawHLine(targetLine, "#16a34a", "Target");
+  drawHLine(minLine, "#f97316", "Minimum");
+
+  const grad = ctx.createLinearGradient(pad.l,0,W-pad.r,0);
+  grad.addColorStop(0,"#2563eb");
+  grad.addColorStop(.55,"#0ea5a3");
+  grad.addColorStop(1,"#22c55e");
+
+  ctx.strokeStyle=grad;
+  ctx.lineWidth=4;
+  ctx.beginPath();
+  rows.forEach((r,i)=>{
+    if(i===0) ctx.moveTo(x(i),y(r.moisture));
+    else ctx.lineTo(x(i),y(r.moisture));
+  });
+  ctx.stroke();
+
+  rows.forEach((r,i)=>{
+    if(i%3===0 || i===0 || i===rows.length-1){
+      ctx.fillStyle = r.moisture < minLine ? "#f97316" : "#0ea5a3";
+      ctx.beginPath();ctx.arc(x(i),y(r.moisture),4,0,Math.PI*2);ctx.fill();
+    }
+  });
+
+  ctx.fillStyle="#10201b";
+  ctx.font="bold 18px Segoe UI";
+  ctx.fillText("Soil Moisture Forecast 24 Hours", pad.l, 25);
+
+  ctx.fillStyle="#64746d";
+  ctx.font="12px Segoe UI";
+  rows.forEach((r,i)=>{
+    if(i%4===0 || i===rows.length-1){
+      ctx.save();
+      ctx.translate(x(i), H-28);
+      ctx.rotate(-0.35);
+      ctx.fillText(r.label, -14, 0);
+      ctx.restore();
+    }
+  });
+}
+
+function setBar(id,text,value){
+  const v = clamp(value,0,100);
+  document.getElementById(id).style.width = v + "%";
+  document.getElementById(text).textContent = Math.round(v) + "%";
+}
+
+function renderDashboard(r){
+  setBar("bSoil","tSoil",r.soil);
+  setBar("bTarget","tTarget",r.targetMoisture);
+  setBar("bDry","tDry",r.dryRisk);
+  setBar("bOver","tOver",r.overRisk);
+  setBar("bConf","tConf",r.confidence);
+
+  const savedPct = r.baseline > 0 ? Math.round(r.baselineSaving / r.baseline * 100) : 0;
+  document.getElementById("dashSaving").textContent =
+    `ระบบแนะนำใช้น้ำ ${fmt(r.water)} ลิตร/ไร่ เทียบกับค่าปกติ ${fmt(r.baseline)} ลิตร/ไร่ จึงประหยัดได้ประมาณ ${fmt(r.baselineSaving)} ลิตร/ไร่ หรือ ${savedPct}%`;
+
+  document.getElementById("dashEvap").textContent =
+    `อัตราการสูญเสียความชื้นจากอุณหภูมิ แดด และลมประมาณ ${r.evap.toFixed(1)}% ต่อชั่วโมงในช่วงกลางวัน ระบบจึงนำค่าความชื้นอากาศและอุณหภูมิมาปรับน้ำ`;
+
+  document.getElementById("dashRain").textContent =
+    `ฝนที่คาดการณ์ช่วยเพิ่มความชื้นประมาณ ${r.rainGain.toFixed(1)}% ใน 6 ชั่วโมง ระบบจึงลดน้ำอัตโนมัติเมื่อโอกาสฝนและปริมาณฝนสูง`;
+}
+
+function getHistory(){
+  try{return JSON.parse(localStorage.getItem("smart_irrigation_history") || "[]");}
+  catch(e){return [];}
+}
+
+function saveHistory(r){
+  const h = getHistory();
+  h.unshift({
+    date:r.date,
+    fieldName:r.fieldName,
+    cropTh:r.cropTh,
+    soil:r.soil,
+    temp:r.temp,
+    airHumidity:r.airHumidity,
+    rainProb:r.rainProb,
+    water:r.water,
+    totalWater:r.totalWater,
+    nextLabel:r.next.label,
+    decision:r.decision.status,
+    saving:r.baselineSaving,
+    confidence:r.confidence
+  });
+  localStorage.setItem("smart_irrigation_history", JSON.stringify(h.slice(0,60)));
+}
+
+function renderHistory(){
+  const h = getHistory();
+  if(!h.length){
+    document.getElementById("historyTable").innerHTML = `<tr><td style="padding:24px;text-align:center;color:var(--muted);">ยังไม่มีประวัติ</td></tr>`;
+    return;
+  }
+  document.getElementById("historyTable").innerHTML = `
+    <thead>
+      <tr>
+        <th>วันที่</th><th>แปลง</th><th>พืช</th><th>Sensor</th><th>คำแนะนำ</th><th>น้ำที่ใช้</th><th>รดครั้งถัดไป</th><th>ประหยัดน้ำ</th><th>Confidence</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${h.map(r=>`
+        <tr>
+          <td>${r.date}</td>
+          <td><b>${r.fieldName}</b></td>
+          <td>${r.cropTh}</td>
+          <td>
+            <span class="pill">Soil ${r.soil}%</span>
+            <span class="pill">${r.temp}°C</span>
+            <span class="pill">RH ${r.airHumidity}%</span>
+            <span class="pill">Rain ${r.rainProb}%</span>
+          </td>
+          <td>${r.decision}</td>
+          <td>${fmt(r.water)} ลิตร/ไร่<br><small>${fmt(r.totalWater)} ลิตรรวม</small></td>
+          <td>${r.nextLabel}</td>
+          <td>${fmt(r.saving)} ลิตร/ไร่</td>
+          <td>${r.confidence}%</td>
+        </tr>
+      `).join("")}
+    </tbody>
+  `;
+}
+
+function clearHistory(){
+  if(confirm("ต้องการล้างประวัติทั้งหมดหรือไม่?")){
+    localStorage.removeItem("smart_irrigation_history");
+    renderHistory();
+  }
+}
+
+function downloadCSV(){
+  const h = getHistory();
+  const headers = ["date","fieldName","cropTh","soil","temp","airHumidity","rainProb","decision","water","totalWater","nextLabel","saving","confidence"];
+  const lines = [headers.join(",")];
+  h.forEach(r=>{
+    lines.push(headers.map(k=>`"${String(r[k] ?? "").replaceAll('"','""')}"`).join(","));
+  });
+  const blob = new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv;charset=utf-8;"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "smart_irrigation_ai_history.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function simulateIoT(){
+  const crop = document.getElementById("crop").value;
+  const profile = cropProfiles[crop];
+  const now = new Date();
+  const hour = now.getHours();
+  const tempBase = hour>=11 && hour<=15 ? 34 : hour>=6 && hour<=10 ? 30 : 27;
+  const temp = tempBase + (Math.random()*4-2);
+  const air = clamp(72 - (temp-30)*3 + (Math.random()*12-6), 45, 92);
+  const soil = clamp(profile.target - 18 + Math.random()*35 - (temp>33?6:0), 18, 88);
+  const rainProb = clamp(Math.random()*70 + (air>78?18:0), 0, 95);
+  const rainMm = rainProb>60 ? Math.random()*12 : Math.random()*3;
+
+  document.getElementById("soil").value = Math.round(soil);
+  document.getElementById("temp").value = temp.toFixed(1);
+  document.getElementById("airHumidity").value = Math.round(air);
+  document.getElementById("rainProb").value = Math.round(rainProb);
+  document.getElementById("rainMm").value = rainMm.toFixed(1);
+  runAI();
+}
+
+function showTab(id, btn){
+  document.querySelectorAll(".tab-content").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if(btn) btn.classList.add("active");
+  if(id==="forecast" && lastResult) setTimeout(()=>renderForecast(lastResult),80);
+}
+
+function init(){
+  renderHistory();
+  document.getElementById("crop").addEventListener("change", ()=>{
+    const c = cropProfiles[document.getElementById("crop").value];
+    document.getElementById("targetMoisture").value = c.target;
+    document.getElementById("targetText").textContent = c.target + "%";
+  });
+  runAI();
+}
+
+init();
+</script>
+</body>
+</html>
